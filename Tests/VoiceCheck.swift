@@ -7,6 +7,10 @@ import Foundation
   }
   static func main() async throws {
     registerVocal()
+    for level: Float in [0, 0.8] { try await run(level) }
+    print("PASS • dry capture, timing, real Audio Unit, offline parity with and without loudness")
+  }
+  static func run(_ level: Float) async throws {
     let unit = try await AVAudioUnit.instantiate(with: vocalDescription(), options: .loadInProcess)
     let rate = 48000.0
     let f = AVAudioFormat(standardFormatWithSampleRate: rate, channels: 1)!
@@ -28,6 +32,7 @@ import Foundation
     settings.mask = 1 << 9
     settings.amount = 1
     settings.blend = 1
+    settings.level = level
     setVocal(unit.auAudioUnit, settings, 0.5)
     precondition(armVocal(unit.auAudioUnit, 0.1, 120, false, 0.75))
     schedule(player, src)
@@ -43,7 +48,7 @@ import Foundation
     }
     engine.stop()
     let meter = vocalMeter(unit.auAudioUnit)
-    print("frames", meter.frames, "level", rendered.max()!)
+    print("loudness", level, "frames", meter.frames, "peak", rendered.max()!)
     precondition(meter.frames == 36000)
     let raw = vocalSamples(unit.auAudioUnit)!
     precondition((0..<36000).allSatisfy { abs(raw[$0] - dry[$0 + 4800]) < 0.00001 })
@@ -55,6 +60,5 @@ import Foundation
     let error = (12000..<46000).map { abs(dry[$0] * 0.5 - rendered[$0 + 768]) }.max()!
     print("offline mismatch", error)
     precondition(error < 0.0001)
-    print("PASS • dry capture, timing, real Audio Unit, offline parity")
   }
 }

@@ -248,6 +248,7 @@ const vocalDefaults = {
   deess: 0,
   space: 0,
   blend: 1,
+  level: 0,
 };
 function validateVocal(v) {
   check(
@@ -281,7 +282,7 @@ function rackSettings(v) {
   };
 }
 const vocalInstructions =
-  ' For recorded or imported audio only, set vocal to an object of partial settings, or null to restore the dry take. Controls: root integer 0=C through 11=B, scale chromatic|major|minor|pentatonic (minor)|harmonic (minor), amount 0..1 pitch correction, speed 0..200 milliseconds (0 is instant), human 0..1 preserve small bends, shift -12..12 semitones, gate, squeeze (compression), air, deess, space (slap ambience), blend all 0..1. Hard robotic or T-Pain tuning: amount 1 speed 0 human 0 blend 1; use requested key or infer from MIDI, otherwise chromatic. Natural: amount .65 speed 48 human .65. Do not guess a key from tempo. Use shift not rate for a harmony. You cannot enable microphones or monitoring.';
+  ' For recorded or imported audio only, set vocal to an object of partial settings, or null to restore the dry take. Controls: root integer 0=C through 11=B, scale chromatic|major|minor|pentatonic (minor)|harmonic (minor), amount 0..1 pitch correction, speed 0..200 milliseconds (0 is instant), human 0..1 preserve small bends, shift -12..12 semitones, gate, squeeze (compression), air, deess, space (slap ambience), blend, level (loudness: leveling plus up to 20 dB of makeup into a limiter, use about .8 for a quiet take over a full mix) all 0..1. Hard robotic or T-Pain tuning: amount 1 speed 0 human 0 blend 1; use requested key or infer from MIDI, otherwise chromatic. Natural: amount .65 speed 48 human .65. Do not guess a key from tempo. Use shift not rate for a harmony. You cannot enable microphones or monitoring.';
 
 function valid(s) {
   check(

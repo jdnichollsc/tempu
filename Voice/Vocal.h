@@ -4,7 +4,7 @@ extern "C" {
 #endif
 typedef struct {
   int mask;
-  float amount, speed, shift, human, gate, squeeze, air, deess, space, blend;
+  float amount, speed, shift, human, gate, squeeze, air, deess, space, blend, level;
 } VocalSettings;
 typedef struct {
   float peak, note, target;

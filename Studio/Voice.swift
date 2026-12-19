@@ -11,7 +11,8 @@ func vocalSettings(_ d: Dict) -> VocalSettings {
     mask: Int32(get("mask", 4095, 1, 4095)), amount: get("amount"), speed: get("speed", 35, 0, 200),
     shift: get("shift", 0, -12, 12), human: get("human"), gate: get("gate"),
     squeeze: get("squeeze"),
-    air: get("air"), deess: get("deess"), space: get("space"), blend: get("blend", 1))
+    air: get("air"), deess: get("deess"), space: get("space"), blend: get("blend", 1),
+    level: get("level"))
 }
 
 func vocalRender(_ key: String, _ d: Dict) throws -> String {
@@ -268,7 +269,13 @@ final class TakeEngine: @unchecked Sendable {
           } catch {
             DispatchQueue.main.async {
               self.saving = false
-              reply(nil, error.localizedDescription)
+              // A take that could not be written stays in memory so micEnd can be retried.
+              if !(error is Issue), self.take == nil {
+                self.take = t
+                reply(nil, "Could not write the take: \(error.localizedDescription) Retry save.")
+              } else {
+                reply(nil, error.localizedDescription)
+              }
             }
           }
         }

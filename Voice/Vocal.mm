@@ -15,6 +15,7 @@ static void configure(VocalRack &r, VocalSettings s) {
   c.deess = s.deess;
   c.space = s.space;
   c.blend = s.blend;
+  c.level = s.level;
 }
 void renderVocal(float *data, int count, float rate, VocalSettings settings) {
   auto rack = std::make_unique<VocalRack>(rate);

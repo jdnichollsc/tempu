@@ -33,6 +33,7 @@ const rackPresets = {
     squeeze: 0.3,
   },
   'High double': { shift: 12, amount: 1, speed: 7, blend: 0.24, space: 0.32 },
+  Karaoke: { amount: 0.85, speed: 40, human: 0.25, air: 0.2, deess: 0.37, level: 0.8 },
 };
 const vocalLabels = {
   amount: 'Correction',
@@ -45,6 +46,7 @@ const vocalLabels = {
   air: 'Air',
   space: 'Room',
   blend: 'Mix',
+  level: 'Loudness',
 };
 function vocalPatch(label, v) {
   return {
@@ -132,6 +134,16 @@ function inputVoiceRequest(q) {
   voicePanel(false, q);
   return true;
 }
+// Loudness sits after the dry/wet mix in the rack, so it still counts at Mix 0.
+function vocalActive(v) {
+  return (
+    v.level > 0 ||
+    (v.blend > 0 &&
+      ['amount', 'shift', 'gate', 'squeeze', 'air', 'deess', 'space'].some(
+        (k) => v[k],
+      ))
+  );
+}
 function placeTake(session, t, start, offset, v) {
   let slip = (offset * session.bpm) / 60000;
   const source = Math.max(0, slip),
@@ -142,13 +154,9 @@ function placeTake(session, t, start, offset, v) {
   check(n > 0.005, 'Not enough timeline remaining. Move the playhead earlier.');
   t.period = Math.max(0.25, t.period);
   t.clips = [[at, n, source, 1, Math.min(0.006, n / 4), Math.min(0.02, n / 4)]];
-  if (
-    v.blend > 0 &&
-    ['amount', 'shift', 'gate', 'squeeze', 'air', 'deess', 'space'].some(
-      (k) => v[k],
-    )
-  )
-    t.vocal = clone(v);
+  if (vocalActive(v)) t.vocal = clone(v);
+  // A leveled take goes in at unity so it sits above the song right away.
+  if (t.vocal?.level > 0) t.gain = 1;
   session.tracks.push(t);
   session.bars = Math.max(session.bars, Math.min(512, Math.ceil((at + n) / 4)));
 }
@@ -207,6 +215,7 @@ function voicePanel(editing = false, brief = '', io = bridge) {
     working = false,
     leaving = false,
     saving = false,
+    unsaved = false,
     agentBusy = false,
     timer,
     backing,
@@ -312,6 +321,23 @@ function voicePanel(editing = false, brief = '', io = bridge) {
       update();
     }),
   );
+  // Keeps the tucked stop button on the transport's record button, also after a resize.
+  const place = () => {
+    const tucked = !leaving && dialog.classList.contains('capturing');
+    // A circle the size of the play button, centred on the record button it replaces.
+    const r = $('recordVoice').getBoundingClientRect(),
+      size = $('play').getBoundingClientRect().height || r.height;
+    $('recordVoice').style.visibility = tucked ? 'hidden' : '';
+    for (const [k, n] of [
+      ['--rx', r.left + (r.width - size) / 2],
+      ['--ry', r.top + (r.height - size) / 2],
+      ['--rs', size],
+    ])
+      tucked
+        ? dialog.style.setProperty(k, n + 'px')
+        : dialog.style.removeProperty(k);
+  };
+  addEventListener('resize', place);
   const draw = () => {
     if (leaving || editing) return;
     $('vConnect').textContent = stream ? 'Input off' : 'Check input';
@@ -319,7 +345,9 @@ function voicePanel(editing = false, brief = '', io = bridge) {
       ? 'Saving…'
       : commitRef
         ? 'Retry insert'
-        : armed
+        : unsaved
+          ? 'Retry save'
+          : armed
           ? 'Stop & keep take'
           : 'Record';
     $('vCommit').disabled = working || saving || agentBusy;
@@ -337,7 +365,12 @@ function voicePanel(editing = false, brief = '', io = bridge) {
             saving ||
             (el.id === 'vBacking' && !song.tracks.length)),
       );
-    dialog.classList.toggle('capturing', armed);
+    // While a take runs the panel shrinks to a stop button sitting on the transport's record button.
+    const tucked = armed || (saving && dialog.classList.contains('capturing'));
+    dialog.classList.toggle('capturing', tucked);
+    place();
+    $('vCommit').title = tucked ? 'Stop and keep take' : '';
+    if (tucked && saving) $('vTime').textContent = 'Saving…';
     $('close').disabled = armed || saving;
   };
   $('vBrief').value = brief;
@@ -402,6 +435,8 @@ function voicePanel(editing = false, brief = '', io = bridge) {
     clearTimeout(timer);
     backing?.stop();
     stopPreview();
+    removeEventListener('resize', place);
+    place();
     footer.remove();
     $('close').disabled = false;
     if (!editing) {
@@ -452,13 +487,7 @@ function voicePanel(editing = false, brief = '', io = bridge) {
       stopPreview();
       const ok = await edit((s) => {
         let t = s.tracks[selectedIndex];
-        if (
-          v.blend === 0 ||
-          !['amount', 'shift', 'gate', 'squeeze', 'air', 'deess', 'space'].some(
-            (k) => v[k],
-          )
-        )
-          delete t.vocal;
+        if (!vocalActive(v)) delete t.vocal;
         else t.vocal = clone(v);
       });
       if (ok) {
@@ -568,6 +597,7 @@ function voicePanel(editing = false, brief = '', io = bridge) {
     draw();
     try {
       if (!commitRef) commitRef = await io('micEnd');
+      unsaved = false;
       armed = false;
       say('Analyzing your dry take…');
       const t = await audioLayer(commitRef, session.tracks.length);
@@ -595,6 +625,8 @@ function voicePanel(editing = false, brief = '', io = bridge) {
       );
     } catch (e) {
       armed = false;
+      // The host kept the take in memory: the same button asks it to write again.
+      unsaved = !commitRef && /^Could not write the take/.test(e.message || e);
       if (!leaving) {
         $('vMonitor').checked = false;
         caught(e);
@@ -605,7 +637,7 @@ function voicePanel(editing = false, brief = '', io = bridge) {
     }
   }
   on('vCommit', () =>
-    armed || commitRef
+    armed || commitRef || unsaved
       ? finishTake()
       : task(async () => {
           await ctx.resume();
@@ -739,6 +771,37 @@ async function voiceCheck(wait) {
     limit === 480 / song.bpm && $('vCommit').textContent.includes('Stop'),
     'Capture never armed',
   );
+  const stopAt = $('vCommit').getBoundingClientRect(),
+    recAt = $('recordVoice').getBoundingClientRect(),
+    centre = (r) => [r.left + r.width / 2, r.top + r.height / 2],
+    apart = (a, b) =>
+      Math.hypot(centre(a)[0] - centre(b)[0], centre(a)[1] - centre(b)[1]);
+  check(
+    apart(stopAt, recAt) < 2 &&
+      Math.abs(stopAt.width - stopAt.height) < 1 &&
+      Math.abs(stopAt.height - $('play').getBoundingClientRect().height) < 1 &&
+      !$('heading').offsetWidth &&
+      !$('vBars').offsetWidth &&
+      $('vTime').offsetWidth > 0,
+    'Recording panel must tuck onto the record button',
+  );
+  $('recordVoice').style.marginLeft = '37px';
+  dispatchEvent(new Event('resize'));
+  check(
+    apart(
+      $('vCommit').getBoundingClientRect(),
+      $('recordVoice').getBoundingClientRect(),
+    ) < 2,
+    'Stop button must follow the record button after a resize',
+  );
+  $('recordVoice').style.marginLeft = '';
+  dispatchEvent(new Event('resize'));
+  check(
+    vocalActive({ ...vocalDefaults, blend: 0, level: 0.5 }) &&
+      !vocalActive({ ...vocalDefaults, blend: 0, amount: 1 }) &&
+      !vocalActive({ ...vocalDefaults }),
+    'Loudness must survive Mix 0',
+  );
   $('vCommit').click();
   for (let i = 0; i < 16 && $('modal').open; i++) await wait();
   check(
@@ -746,6 +809,11 @@ async function voiceCheck(wait) {
       track().clips[0][0] === 4 &&
       track().vocal.root === 9,
     'Missing recorded layer: ' + $('vStatus').textContent,
+  );
+  check(
+    !$('modal').style.getPropertyValue('--rx') &&
+      $('recordVoice').style.visibility !== 'hidden',
+    'Recording position left on the shared dialog',
   );
   const key = track().asset,
     tuned = buffers[idx];

@@ -240,3 +240,81 @@
     padding-top: 8px;
   }
 }
+/* Recording: only a stop button and the clock stay, on top of the transport's record button. */
+#modal.voicePanel.capturing {
+  position: fixed;
+  inset: var(--ry) auto auto var(--rx);
+  margin: 0;
+  padding: 0;
+  width: auto;
+  max-width: none;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  display: flex;
+}
+#modal.voicePanel.capturing::backdrop {
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.capturing > .row,
+.capturing .vstack > :not(.vmeter),
+.capturing .vmeter > :not(.vread),
+.capturing #vNote,
+.capturing .vfoot > :not(#vCommit) {
+  display: none !important;
+}
+.capturing #contents,
+.capturing .vstack,
+.capturing .vmeter,
+.capturing .vfoot {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.capturing #vTime {
+  font-size: 13px;
+  background: #181a1ee6;
+  padding: 3px 8px;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+.voicePanel.capturing #vCommit {
+  width: var(--rs);
+  height: var(--rs);
+  min-width: 0;
+  flex: none;
+  box-sizing: border-box;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 0;
+  position: relative;
+  animation: vpulse 1.2s ease-in-out infinite;
+}
+.voicePanel.capturing #vCommit::before {
+  content: '';
+  position: absolute;
+  inset: 32%;
+  border-radius: 2px;
+  background: #241316;
+}
+.voicePanel.capturing #vCommit:disabled {
+  opacity: 0.5;
+  animation: none;
+}
+@keyframes vpulse {
+  50% {
+    box-shadow: 0 0 0 6px #f76b7a44;
+  }
+}
+#modal.voicePanel.capturing #contents {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+}
