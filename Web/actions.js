@@ -937,6 +937,7 @@ async function start() {
   }
   paint();
   tick();
+  window.deckReady = true;
   if (window.checking) await refreshAuth();
   else refreshAuth().then(repaintAgents);
   if (window.checking) await testApp();

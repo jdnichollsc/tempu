@@ -1,0 +1,160 @@
+{
+ "profileName": "TEMPU",
+ "device": {
+  "model": "D200H",
+  "uuid": "auto"
+ },
+ "pages": [
+  {
+   "id": "music",
+   "title": "Music",
+   "keys": {
+    "0_0": {
+     "kind": "app",
+     "label": "TEMPU",
+     "path": "$TEMPU_REPO/build/TEMPU.app",
+     "color": "#B4BAC4"
+    },
+    "1_0": {
+     "kind": "app",
+     "label": "Start",
+     "color": "#4DA3FF",
+     "glyph": "skip_previous",
+     "path": "$TEMPU_REPO/deck/build/keys/start.app"
+    },
+    "2_0": {
+     "kind": "app",
+     "label": "-4 bars",
+     "color": "#4DA3FF",
+     "glyph": "fast_rewind",
+     "path": "$TEMPU_REPO/deck/build/keys/back4.app"
+    },
+    "3_0": {
+     "kind": "app",
+     "label": "+4 bars",
+     "color": "#4DA3FF",
+     "glyph": "fast_forward",
+     "path": "$TEMPU_REPO/deck/build/keys/next4.app"
+    },
+    "4_0": {
+     "kind": "app",
+     "label": "Play",
+     "color": "#35C46A",
+     "glyph": "play_arrow",
+     "path": "$TEMPU_REPO/deck/build/keys/play.app"
+    },
+    "0_1": {
+     "kind": "app",
+     "label": "REC / Stop",
+     "color": "#FF2D46",
+     "glyph": "fiber_manual_record",
+     "path": "$TEMPU_REPO/deck/build/keys/record.app"
+    },
+    "1_1": {
+     "kind": "app",
+     "label": "Undo",
+     "color": "#F5A524",
+     "glyph": "undo",
+     "path": "$TEMPU_REPO/deck/build/keys/undo.app"
+    },
+    "2_1": {
+     "kind": "folder",
+     "label": "Produce",
+     "color": "#F5A524",
+     "target": "produce",
+     "glyph": "tune"
+    },
+    "3_1": {
+     "kind": "app",
+     "label": "Keep",
+     "color": "#35C46A",
+     "glyph": "check_circle",
+     "path": "$TEMPU_REPO/deck/build/keys/keep.app"
+    },
+    "4_1": {
+     "kind": "app",
+     "label": "Discard",
+     "color": "#FF2D46",
+     "glyph": "cancel",
+     "path": "$TEMPU_REPO/deck/build/keys/discard.app"
+    },
+    "1_2": {
+     "kind": "app",
+     "label": "Dictate",
+     "color": "#A371F7",
+     "glyph": "record_voice_over",
+     "path": "$TEMPU_REPO/deck/build/keys/dictate.app"
+    },
+    "2_2": {
+     "kind": "app",
+     "label": "Send to AI",
+     "color": "#A371F7",
+     "glyph": "send",
+     "path": "$TEMPU_REPO/deck/build/keys/send.app"
+    }
+   }
+  },
+  {
+   "id": "produce",
+   "title": "Produce",
+   "folder": true,
+   "keys": {
+    "0_0": {
+     "kind": "back",
+     "label": "Back",
+     "color": "#B4BAC4",
+     "glyph": "arrow_back"
+    },
+    "1_0": {
+     "kind": "app",
+     "label": "A / B",
+     "color": "#35C46A",
+     "glyph": "compare",
+     "path": "$TEMPU_REPO/deck/build/keys/compare.app"
+    },
+    "2_0": {
+     "kind": "app",
+     "label": "Loop",
+     "color": "#4DA3FF",
+     "glyph": "loop",
+     "path": "$TEMPU_REPO/deck/build/keys/loop.app"
+    },
+    "3_0": {
+     "kind": "app",
+     "label": "Mixer",
+     "color": "#4DA3FF",
+     "glyph": "equalizer",
+     "path": "$TEMPU_REPO/deck/build/keys/mixer.app"
+    },
+    "4_0": {
+     "kind": "app",
+     "label": "Redo",
+     "color": "#F5A524",
+     "glyph": "redo",
+     "path": "$TEMPU_REPO/deck/build/keys/redo.app"
+    },
+    "0_1": {
+     "kind": "app",
+     "label": "Save",
+     "color": "#35C46A",
+     "glyph": "save",
+     "path": "$TEMPU_REPO/deck/build/keys/save.app"
+    },
+    "1_1": {
+     "kind": "app",
+     "label": "Export",
+     "color": "#F5A524",
+     "glyph": "file_download",
+     "path": "$TEMPU_REPO/deck/build/keys/export.app"
+    },
+    "0_2": {
+     "kind": "app",
+     "label": "Recover",
+     "color": "#F5A524",
+     "glyph": "restore",
+     "path": "$TEMPU_REPO/deck/build/keys/recover.app"
+    }
+   }
+  }
+ ]
+}
